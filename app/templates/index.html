@@ -413,6 +413,23 @@
         .modal-close-btn.danger { background: #ef4444; color: #fff; }
         .modal-close-btn.safe   { background: #10b981; color: #fff; }
 
+        .disclaimer {
+            margin-top: 16px;
+            padding: 12px 14px;
+            font-size: 12px;
+            color: #a1a1aa;
+            background: #0f1117;
+            border: 1px solid #27272a;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .modal-disclaimer {
+            margin-top: 14px;
+            font-size: 11px;
+            color: #71717a;
+            line-height: 1.5;
+        }
+
         /* ── Footer ── */
         .footer {
             text-align: center;
@@ -445,12 +462,13 @@
             <p id="modalProbability" class="modal-probability"></p>
             <p id="modalDesc" class="modal-desc"></p>
 
-            <div id="riskFactorsBox" class="risk-factors-box">
-                <h4>Key Indicators</h4>
-                <ul id="riskFactorsList"></ul>
+            <div id="referenceFlagsBox" class="risk-factors-box">
+                <h4>Reference Range Flags</h4>
+                <ul id="referenceFlagsList"></ul>
             </div>
 
             <button onclick="closeModal()" id="modalBtn" class="modal-close-btn">Close</button>
+            <p class="modal-disclaimer">Educational project trained on 303 patients (UCI Cleveland). Not a medical device and not medical advice.</p>
         </div>
     </div>
 
@@ -465,8 +483,8 @@
                     <p>Clinical risk assessment powered by machine learning</p>
                 </div>
                 <div class="sample-buttons">
-                    <button type="button" onclick="loadSample('healthy')" class="sample-btn safe">✓ Healthy Sample</button>
-                    <button type="button" onclick="loadSample('high_risk')" class="sample-btn risk">⚠ High-Risk Sample</button>
+                    <button type="button" onclick="loadSample('healthy')" class="sample-btn safe">Example: low-risk patient from dataset</button>
+                    <button type="button" onclick="loadSample('high_risk')" class="sample-btn risk">Example: high-risk patient from dataset</button>
                 </div>
             </div>
         </header>
@@ -476,19 +494,25 @@
             <div class="stat-chip">
                 <div>
                     <div class="stat-label">Model</div>
-                    <div class="stat-value">Random Forest</div>
+                    <div class="stat-value">{{ metrics.model_name }}</div>
                 </div>
             </div>
             <div class="stat-chip">
                 <div>
-                    <div class="stat-label">Accuracy</div>
-                    <div class="stat-value">90.16%</div>
+                    <div class="stat-label">5-Fold CV Accuracy</div>
+                    <div class="stat-value">{{ metrics.cv_accuracy }}</div>
                 </div>
             </div>
             <div class="stat-chip">
                 <div>
-                    <div class="stat-label">AUC Score</div>
-                    <div class="stat-value">0.9481</div>
+                    <div class="stat-label">5-fold CV ROC-AUC (before tuning)</div>
+                    <div class="stat-value">{{ metrics.cv_roc_auc }}</div>
+                </div>
+            </div>
+            <div class="stat-chip">
+                <div>
+                    <div class="stat-label">Hold-Out Recall (n={{ metrics.holdout_size }})</div>
+                    <div class="stat-value">{{ metrics.holdout_recall }}</div>
                 </div>
             </div>
         </div>
@@ -551,7 +575,7 @@
 
                         <div class="field">
                             <label>Resting Blood Pressure <span class="unit">mmHg</span></label>
-                            <input type="number" name="trestbps" id="input_trestbps" min="50" max="240" placeholder="130" required>
+                            <input type="number" name="trestbps" id="input_trestbps" min="80" max="250" placeholder="130" required>
                         </div>
 
                         <div class="field">
@@ -646,23 +670,25 @@
                 <!-- Submit -->
                 <button type="submit" id="submitBtn" class="submit-btn">Predict Risk</button>
 
+                <p class="disclaimer">Educational project trained on 303 patients (UCI Cleveland). Not a medical device and not medical advice.</p>
+
             </form>
         </div>
 
-        <div class="footer">Built with Random Forest · Trained on UCI Heart Disease Dataset</div>
+        <div class="footer">Built with {{ metrics.model_name }} · 5-fold CV ROC-AUC (before tuning) {{ metrics.cv_roc_auc }} · {{ metrics.holdout_recall }} hold-out recall (n={{ metrics.holdout_size }})</div>
     </div>
 
     <!-- ── JavaScript ── -->
     <script>
-        // Preset Data Samples for fast testing
+        // Real patient rows from data/raw/heart.csv (recoded to match form encoding)
         const samples = {
             healthy: {
-                age: 45, sex: 0, cp: 3, trestbps: 120, chol: 195, fbs: 0,
-                restecg: 0, thalach: 168, exang: 0, oldpeak: 0.0, slope: 0, ca: 0, thal: 1
+                age: 41, sex: 0, cp: 1, trestbps: 130, chol: 204, fbs: 0,
+                restecg: 2, thalach: 172, exang: 0, oldpeak: 1.4, slope: 0, ca: 0, thal: 1
             },
             high_risk: {
-                age: 63, sex: 1, cp: 0, trestbps: 160, chol: 286, fbs: 1,
-                restecg: 1, thalach: 108, exang: 1, oldpeak: 2.6, slope: 2, ca: 2, thal: 3
+                age: 67, sex: 1, cp: 3, trestbps: 160, chol: 286, fbs: 0,
+                restecg: 2, thalach: 108, exang: 1, oldpeak: 1.5, slope: 1, ca: 3, thal: 1
             }
         };
 
@@ -686,8 +712,8 @@
             const prob = document.getElementById('modalProbability');
             const desc = document.getElementById('modalDesc');
             const btn = document.getElementById('modalBtn');
-            const factorsBox = document.getElementById('riskFactorsBox');
-            const factorsList = document.getElementById('riskFactorsList');
+            const factorsBox = document.getElementById('referenceFlagsBox');
+            const factorsList = document.getElementById('referenceFlagsList');
 
             if (isDanger) {
                 card.className = 'modal-card danger';
@@ -713,9 +739,9 @@
 
             prob.innerHTML = 'Risk Probability: <strong>' + res.probability + '%</strong>';
 
-            // Factors List
-            if (res.risk_factors && res.risk_factors.length > 0) {
-                factorsList.innerHTML = res.risk_factors.map(f => `<li>${f}</li>`).join('');
+            // Reference Range Flags List
+            if (res.reference_flags && res.reference_flags.length > 0) {
+                factorsList.innerHTML = res.reference_flags.map(f => `<li>${f}</li>`).join('');
                 factorsBox.classList.add('show');
             } else {
                 factorsBox.classList.remove('show');
