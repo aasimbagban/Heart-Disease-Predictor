@@ -1,0 +1,112 @@
+{
+  "chosen_model": "Logistic Regression",
+  "best_params": {
+    "model__C": 0.1,
+    "model__solver": "lbfgs"
+  },
+  "best_cv_roc_auc": 0.9014481492742362,
+  "cv_results": {
+    "Logistic Regression": {
+      "accuracy_mean": 0.8304421768707483,
+      "accuracy_std": 0.024781835348260308,
+      "recall_mean": 0.773913043478261,
+      "recall_std": 0.06598068123361654,
+      "f1_mean": 0.8057615202047863,
+      "f1_std": 0.0349042065195635,
+      "roc_auc_mean": 0.898375054896794,
+      "roc_auc_std": 0.01687497046534646
+    },
+    "KNN": {
+      "accuracy_mean": 0.8181972789115646,
+      "accuracy_std": 0.020010293986507142,
+      "recall_mean": 0.783399209486166,
+      "recall_std": 0.045917899546111016,
+      "f1_mean": 0.7977564464520986,
+      "f1_std": 0.023407882359598002,
+      "roc_auc_mean": 0.8881985968942491,
+      "roc_auc_std": 0.023017489159589764
+    },
+    "SVC": {
+      "accuracy_mean": 0.8263605442176871,
+      "accuracy_std": 0.03113870806846482,
+      "recall_mean": 0.765217391304348,
+      "recall_std": 0.0979998058306841,
+      "f1_mean": 0.7984064244933811,
+      "f1_std": 0.050097159713758416,
+      "roc_auc_mean": 0.8852775244079591,
+      "roc_auc_std": 0.025957504877830846
+    },
+    "Random Forest": {
+      "accuracy_mean": 0.8057823129251702,
+      "accuracy_std": 0.031107111197751513,
+      "recall_mean": 0.7470355731225296,
+      "recall_std": 0.08075244881910777,
+      "f1_mean": 0.7781487581830832,
+      "f1_std": 0.036788796017387604,
+      "roc_auc_mean": 0.8799119962163442,
+      "roc_auc_std": 0.03245179822898886
+    },
+    "GaussianNB": {
+      "accuracy_mean": 0.8181122448979592,
+      "accuracy_std": 0.030707052733897906,
+      "recall_mean": 0.774308300395257,
+      "recall_std": 0.06546724209026197,
+      "f1_mean": 0.7952173913043479,
+      "f1_std": 0.03746139307297338,
+      "roc_auc_mean": 0.8968430120604033,
+      "roc_auc_std": 0.02356454606929912
+    },
+    "Decision Tree": {
+      "accuracy_mean": 0.6981292517006803,
+      "accuracy_std": 0.023722813438934003,
+      "recall_mean": 0.6841897233201581,
+      "recall_std": 0.059530468185183705,
+      "f1_mean": 0.6744169553026554,
+      "f1_std": 0.026974670218979205,
+      "roc_auc_mean": 0.6966532662184836,
+      "roc_auc_std": 0.02170211881952363
+    }
+  },
+  "holdout_metrics": {
+    "accuracy": 0.8688524590163934,
+    "precision": 0.8125,
+    "recall": 0.9285714285714286,
+    "f1": 0.8666666666666667,
+    "roc_auc": 0.9577922077922079,
+    "confusion_matrix": [
+      [
+        27,
+        6
+      ],
+      [
+        2,
+        26
+      ]
+    ]
+  },
+  "train_size": 242,
+  "holdout_size": 61,
+  "feature_names": [
+    "age",
+    "sex",
+    "cp",
+    "trestbps",
+    "chol",
+    "fbs",
+    "restecg",
+    "thalach",
+    "exang",
+    "oldpeak",
+    "slope",
+    "ca",
+    "thal"
+  ],
+  "random_state": 42,
+  "cv_folds": 5,
+  "test_size": 0.2,
+  "sklearn_version": "1.9.1",
+  "pandas_version": "3.1.2",
+  "numpy_version": "2.5.5",
+  "python_version": "3.13.15",
+  "date": "2026-12-04T06:12:46.908233+00:00"
+}
