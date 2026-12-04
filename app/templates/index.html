@@ -505,7 +505,7 @@
             </div>
             <div class="stat-chip">
                 <div>
-                    <div class="stat-label">5-Fold CV ROC-AUC</div>
+                    <div class="stat-label">5-fold CV ROC-AUC (before tuning)</div>
                     <div class="stat-value">{{ metrics.cv_roc_auc }}</div>
                 </div>
             </div>
@@ -675,7 +675,7 @@
             </form>
         </div>
 
-        <div class="footer">Built with {{ metrics.model_name }} · 5-fold CV ROC-AUC {{ metrics.cv_roc_auc }} · {{ metrics.holdout_recall }} hold-out recall (n={{ metrics.holdout_size }})</div>
+        <div class="footer">Built with {{ metrics.model_name }} · 5-fold CV ROC-AUC (before tuning) {{ metrics.cv_roc_auc }} · {{ metrics.holdout_recall }} hold-out recall (n={{ metrics.holdout_size }})</div>
     </div>
 
     <!-- ── JavaScript ── -->

@@ -33,7 +33,7 @@ All other features (`age`, `sex` `{0, 1}`, `trestbps`, `chol`, `fbs` `{0, 1}`, `
 2. **Hold-out split first:** Perform a stratified 80/20 split (`random_state=42`) into 242 training rows (111 positive) and 61 hold-out rows (28 positive). The hold-out set is untouched until final evaluation.
 3. **Leakage-free `Pipeline`:** Wrap `SimpleImputer(strategy="median")` + `StandardScaler()` + classifier inside a scikit-learn `Pipeline` so imputation and scaling parameters are fit only on training folds.
 4. **Model selection via CV:** Evaluate six classifiers on the 242-row training split using stratified 5-fold cross-validation (`shuffle=True, random_state=42`) and select the winner strictly by mean training CV ROC-AUC.
-5. **Hyperparameter tuning:** Run `GridSearchCV(scoring="roc_auc", cv=5)` only on the CV ROC-AUC winner (`Logistic Regression`, best params: `C=0.1, solver="lbfgs"`, tuned CV ROC-AUC: `0.9014`).
+5. **Hyperparameter tuning:** Run `GridSearchCV(scoring="roc_auc", cv=5)` only on the CV ROC-AUC winner (`Logistic Regression`, best params: `C=0.1, solver="lbfgs"`), moving 5-fold CV ROC-AUC from `0.8984 ± 0.0169` before tuning to `0.9014` after tuning; this `+0.0030` tuning gain is well within fold-level noise (under 0.2 standard deviations).
 6. **Single hold-out evaluation & artifact export:** Evaluate the tuned pipeline once on the 61-row hold-out set and save `models/pipeline.joblib`, `models/metrics.json`, `reports/figures/cv_model_comparison.png`, and `reports/figures/holdout_confusion_matrix.png`.
 
 ---
@@ -53,7 +53,8 @@ All other features (`age`, `sex` `{0, 1}`, `trestbps`, `chol`, `fbs` `{0, 1}`, `
 
 ### Final Chosen Model on Hold-Out Split (`Logistic Regression`, `n = 61`)
 
-- **Tuned 5-Fold CV ROC-AUC:** `0.9014` (`C=0.1`, `solver="lbfgs"`)
+- **5-Fold CV ROC-AUC (before tuning):** `0.8984 ± 0.0169`
+- **5-Fold CV ROC-AUC (after tuning):** `0.9014` (`C=0.1`, `solver="lbfgs"`) — the `+0.0030` gain over untuned CV is within noise
 - **Hold-Out Accuracy:** `0.8689`
 - **Hold-Out Precision:** `0.8125`
 - **Hold-Out Recall:** `0.9286`
@@ -99,9 +100,7 @@ Actual `/predict` output:
 ```json
 {
   "probability": 5.4,
-  "reference_flags": [
-    "Angina-type chest pain reported"
-  ],
+  "reference_flags": [],
   "result": "0",
   "risk_level": "Low"
 }
@@ -138,6 +137,12 @@ Actual `/predict` output:
 pip install -r requirements.txt
 python train.py
 python app/app.py
+```
+
+To run the test suite:
+
+```bash
+pip install -r requirements-dev.txt
 pytest
 ```
 
@@ -180,6 +185,7 @@ Heart-Disease-Predictor/
 ├── .gitignore
 ├── Procfile
 ├── README.md
+├── requirements-dev.txt
 ├── requirements.txt
 └── train.py
 ```

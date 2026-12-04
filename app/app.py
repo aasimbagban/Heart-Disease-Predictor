@@ -136,8 +136,6 @@ def predict():
         reference_flags.append(f"Low Max Heart Rate ({int(parsed['thalach'])} BPM < 120)")
     if parsed["oldpeak"] >= 1.5:
         reference_flags.append(f"Elevated ST Depression ({parsed['oldpeak']} >= 1.5)")
-    if parsed["cp"] in (0, 1):
-        reference_flags.append("Angina-type chest pain reported")
 
     response_payload = {
         "result": str(prediction),

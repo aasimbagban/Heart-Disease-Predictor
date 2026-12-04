@@ -61,7 +61,7 @@ def test_presets_return_200_and_expected_levels(client):
     assert low_data["probability"] < 10.0
     assert "reference_flags" in low_data
     assert "risk_factors" not in low_data
-    assert "Angina-type chest pain reported" in low_data["reference_flags"]
+    assert low_data["reference_flags"] == []
 
     high_resp = client.post("/predict", json=HIGH_RISK_PRESET)
     assert high_resp.status_code == 200
@@ -72,7 +72,7 @@ def test_presets_return_200_and_expected_levels(client):
     assert high_data["probability"] > 90.0
     assert "reference_flags" in high_data
     assert "risk_factors" not in high_data
-    assert "Angina-type chest pain reported" not in high_data["reference_flags"]
+    assert len(high_data["reference_flags"]) == 4
 
 
 def test_missing_field_returns_400(client):
@@ -146,6 +146,7 @@ def test_home_renders_metrics_from_json(client):
     html = resp.get_data(as_text=True)
 
     assert metrics["chosen_model"] in html
+    assert "5-fold CV ROC-AUC (before tuning)" in html
     assert f"n={metrics['holdout_size']}" in html
     assert "90.16%" not in html
     assert "0.9481" not in html
