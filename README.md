@@ -192,4 +192,4 @@ Heart-Disease-Predictor/
 
 ---
 
-Built with AI assistance (Antigravity); I reviewed, audited and corrected the code.
+
