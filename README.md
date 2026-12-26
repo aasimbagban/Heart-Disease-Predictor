@@ -150,6 +150,16 @@ The Flask app serves locally on `http://127.0.0.1:3000`. Set `FLASK_DEBUG=1` onl
 
 ---
 
+### Run with Docker
+
+```bash
+docker build -t heart-disease-predictor .
+docker run --rm -p 8000:8000 heart-disease-predictor
+```
+
+Then open http://localhost:8000. The image uses the pinned `requirements.txt` and the saved `models/pipeline.joblib`, so it does not retrain the model.
+
+
 ## Project Structure
 
 ```text
